@@ -45,3 +45,7 @@ TEST_RUNNER_SWITCHY_LIVE=1 xcodebuild -project Switchy.xcodeproj -scheme Switchy
 ```
 
 Settings are stored in `~/Library/Application Support/Switchy/config.json`.
+
+## Licence
+
+[MIT](LICENSE)
