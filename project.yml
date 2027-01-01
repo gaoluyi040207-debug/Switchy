@@ -1,0 +1,74 @@
+name: Switchy
+options:
+  bundleIdPrefix: dev.switchy
+  deploymentTarget: { macOS: "26.0" }
+  createIntermediateGroups: true
+configFiles:
+  Debug: Signing.xcconfig
+  Release: Signing.xcconfig
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+    SWIFT_APPROACHABLE_CONCURRENCY: YES
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+    CODE_SIGN_IDENTITY: Apple Development
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+targets:
+  Switchy:
+    type: application
+    platform: macOS
+    sources: [Switchy]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.switchy.Switchy
+        ENABLE_HARDENED_RUNTIME: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_ENTITLEMENTS: Switchy/Resources/Switchy.entitlements
+      configs:
+        Release:
+          CODE_SIGN_INJECT_BASE_ENTITLEMENTS: NO   # keeps debuggers out of the release build
+    entitlements:
+      path: Switchy/Resources/Switchy.entitlements
+      properties:
+        com.apple.security.automation.apple-events: true
+    info:
+      path: Switchy/Resources/Info.plist
+      properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSUIElement: true
+        LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
+        LSApplicationCategoryType: public.app-category.productivity
+        NSAppleEventsUsageDescription: Switchy uses this to show what is playing and to control your music player from the pie menu.
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: dev.switchy.shortcuts
+            UTTypeDescription: Switchy Shortcuts
+            UTTypeConformsTo: [public.json]
+            UTTypeTagSpecification:
+              public.filename-extension: [switchyshortcuts]
+          - UTTypeIdentifier: dev.switchy.row
+            UTTypeDescription: Switchy List Row
+            UTTypeConformsTo: [public.data]
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Switchy Shortcuts
+            CFBundleTypeRole: Editor
+            LSHandlerRank: Owner
+            LSItemContentTypes: [dev.switchy.shortcuts]
+  SwitchyTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources: [SwitchyTests]
+    dependencies: [{ target: Switchy }]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.switchy.SwitchyTests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  Switchy:
+    build: { targets: { Switchy: all, SwitchyTests: [test] } }
+    run: { config: Debug }
+    test: { config: Debug, targets: [SwitchyTests] }
+    archive: { config: Release }
